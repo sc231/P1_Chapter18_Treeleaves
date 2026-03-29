@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>18.《樹葉畫》｜字詞學習｜量詞偵探｜像字句｜四素句</title>
+    <style>
+        /* ========== 全域字體設定 ========== */
+        body, button, input, select, textarea, .tab-btn, .word-card, .chinese-char, 
+        .audio-btn, .wordwall-link, .opt-btn, .drag-item, .drop-zone, .word, 
+        .built-word, .reorder-btn, .btn, .mc-prompt, .mc-sentence, .game-header, 
+        .question-text, .score-area, .feedback, .section-card h2, .main-title, 
+        .drag-column h3, .drop-column h3, .progress-text, footer, .practice-area p {
+            font-family: '標楷體', 'DFKai-SB', '華康楷書', 'KaiTi', '楷書', 'Noto Serif TC', serif;
+        }
+        
+        /* 拼音和英文保持清晰 */
+        .pinyin, .english {
+            font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #f0ecd8 0%, #d9cf9e 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .main-title {
+            text-align: center;
+            color: #4a5b2e;
+            background: #fffef0;
+            padding: 15px;
+            border-radius: 60px;
+            font-size: 2rem;
+            box-shadow: 0 5px 0 #cfbc8a;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+        .tab-btn {
+            background: #e7dbb2;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #5a4a2a;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .tab-btn.active {
+            background: #7faa5e;
+            color: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .tab-btn:hover:not(.active) {
+            background: #d9ca9a;
+            transform: translateY(-2px);
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .section-card {
+            background: #fffef5;
+            border-radius: 50px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+        }
+        .section-card h2 {
+            background: #e7dbb2;
+            border-radius: 40px;
+            padding: 12px;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            color: #4a5b2e;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .word-card {
+            background: #fffef0;
+            border-radius: 32px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+            border: 1px solid #e7dcb5;
+        }
+        .word-card:hover {
+            transform: translateY(-4px);
+        }
+        .chinese-char {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #3a5c2a;
+        }
+        .pinyin {
+            font-size: 1rem;
+            color: #b87c4a;
+            background: #f9f0da;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            margin: 8px 0;
+        }
+        .english {
+            font-size: 1.1rem;
+            color: #6f8f4a;
+            font-weight: bold;
+        }
+        .image-area {
+            font-size: 3rem;
+            margin: 12px 0;
+            background: #fef7e8;
+            border-radius: 50px;
+            padding: 12px;
+        }
+        .audio-btn {
+            background: #7faa5e;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            padding: 8px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.1s;
+        }
+        .audio-btn.disabled {
+            background: #ccccaa;
+            cursor: not-allowed;
+        }
+        .practice-area {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px dashed #e7dcb5;
+        }
+        .wordwall-link {
+            display: inline-block;
+            background: #ffaa44;
+            color: #3a2c1a;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-weight: bold;
+            margin: 8px;
+            transition: 0.2s;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 0 #cc8844;
+        }
+        .wordwall-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #cc8844;
+        }
+        .wordwall-link.secondary {
+            background: #88aa66;
+            box-shadow: 0 4px 0 #668844;
+        }
+        
+        /* ========== 量詞偵探 - 放大字體 ========== */
+        .game-container {
+            background: #fffef5;
+            border-radius: 50px;
+            padding: 25px;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+        }
+        .game-header {
+            text-align: center;
+            font-size: 1.4rem;
+            color: #7f6b3c;
+            margin-bottom: 20px;
+        }
+        .question-area {
+            background: #fef5e0;
+            border-radius: 60px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .question-emoji {
+            font-size: 5rem;
+            background: white;
+            display: inline-block;
+            padding: 20px 35px;
+            border-radius: 120px;
+            margin-bottom: 15px;
+        }
+        .question-text {
+            font-size: 2rem;
+            font-weight: bold;
+            background: #e5d6a8;
+            display: inline-block;
+            padding: 12px 30px;
+            border-radius: 50px;
+        }
+        .opt-btn {
+            background: #ecdfb3;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #b39d62;
+            transition: 0.1s;
+        }
+        .opt-btn:active {
+            transform: translateY(2px);
+        }
+        .score-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #efe0b2;
+            padding: 15px 25px;
+            border-radius: 50px;
+            margin-top: 15px;
+            font-size: 1.2rem;
+        }
+        .next-btn, .reset-btn {
+            background: #6f9e45;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 24px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .feedback {
+            background: #ffeec2;
+            border-radius: 30px;
+            padding: 15px;
+            text-align: center;
+            margin: 15px 0;
+            font-size: 1.2rem;
+        }
+        
+        /* ========== 像字句 - 放大字體，左右放置 ========== */
+        .drag-drop-area {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .drag-column, .drop-column {
+            flex: 1;
+            min-width: 280px;
+        }
+        .drag-column h3, .drop-column h3 {
+            text-align: center;
+            background: #f5e5bf;
+            border-radius: 30px;
+            padding: 12px;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+        .drag-item {
+            background: #faf3df;
+            margin: 15px 0;
+            padding: 16px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: grab;
+            border: 2px solid #e5d2a8;
+            transition: 0.1s;
+        }
+        .drag-item:active {
+            cursor: grabbing;
+        }
+        .drag-item.matched {
+            background: #b8d9a6;
+            text-decoration: line-through;
+            cursor: default;
+            pointer-events: none;
+        }
+        .drop-zone {
+            background: #faf3df;
+            margin: 15px 0;
+            padding: 16px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px dashed #c2a15b;
+            font-size: 1.2rem;
+        }
+        .drop-zone.matched {
+            background: #c8e6b5;
+        }
+        .drop-zone .emoji-img {
+            font-size: 2rem;
+        }
+        .reorder-area {
+            background: #fff7e8;
+            border-radius: 40px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        .word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .word {
+            background: #ecdfb3;
+            padding: 14px 24px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .sentence-builder {
+            background: #e8dbbc;
+            min-height: 90px;
+            border-radius: 50px;
+            padding: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .built-word {
+            background: #7faa5e;
+            color: white;
+            padding: 10px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        .reorder-btn {
+            background: #6f9e45;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 22px;
+            margin: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        /* ========== 四素句 - 放大字體 ========== */
+        .mc-prompt {
+            font-size: 1.2rem;
+            color: #7f6b3c;
+            background: #fff8e7;
+            display: inline-block;
+            padding: 10px 28px;
+            border-radius: 40px;
+            margin: 0;
+        }
+        .mc-sentence {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: #fff8e7;
+            padding: 18px 30px;
+            border-radius: 50px;
+            display: inline-block;
+            margin: 0;
+        }
+        .btn {
+            background: #6f9e45;
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 22px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .progress-text {
+            text-align: center;
+            font-size: 1rem;
+            color: #8b7648;
+            margin-bottom: 15px;
+        }
+        footer {
+            text-align: center;
+            color: #8b7a54;
+            margin-top: 30px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 800px) {
+            .drag-drop-area { flex-direction: column; }
+            .question-emoji { font-size: 3.5rem; padding: 12px 20px; }
+            .question-text { font-size: 1.5rem; }
+            .mc-sentence { font-size: 1.4rem; }
+            .opt-btn { font-size: 1.2rem; padding: 10px 24px; }
+            .drag-column, .drop-column { min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="main-title">📖 18.《樹葉畫》 📖</div>
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="tab1">📖 字詞學習</button>
+        <button class="tab-btn" data-tab="tab2">🔍 量詞偵探</button>
+        <button class="tab-btn" data-tab="tab3">💭 像字句</button>
+        <button class="tab-btn" data-tab="tab4">📝 四素句</button>
+    </div>
+
+    <!-- 字詞學習 -->
+    <div id="tab1" class="tab-content active">
+        <div class="section-card"><h2>📖 認讀字詞</h2><div class="card-grid" id="readingCards"></div></div>
+        <div class="section-card"><h2>✍️ 書寫字詞</h2><div class="card-grid" id="writingCards"></div>
+            <div class="practice-area"><a href="https://wordwall.net/resource/110314571" class="wordwall-link" target="_blank">🎮 練習一：字詞配對 🎮</a><a href="https://wordwall.net/resource/110314915" class="wordwall-link secondary" target="_blank">🎮 練習二：字詞練習 🎮</a>
+            <p style="font-size:0.85rem; color:#8b7a54;">⭐ 點擊按鈕，在新視窗中進行互動練習</p></div>
+        </div>
+    </div>
+
+    <!-- 量詞偵探 -->
+    <div id="tab2" class="tab-content">
+        <div class="game-container">
+            <div class="game-header">🕵️‍♂️ 選出正確的量詞 | 雙·片·顆·張·個</div>
+            <div class="question-area"><div class="question-emoji" id="quantifierEmoji">🧤</div><div class="question-text" id="quantifierPrompt">一 ___ 手套</div></div>
+            <div class="options" id="quantifierOptions"></div>
+            <div class="feedback" id="quantifierFeedback">✨ 點擊選項，選出正確的量詞 ✨</div>
+            <div class="score-area"><span>🎯 得分：<strong id="quantifierScore">0</strong> / <span id="totalQ">10</span></span>
+                <div><button class="reset-btn" id="quantifierResetBtn">🔄 重設</button><button class="next-btn" id="quantifierNextBtn">➡️ 下一題</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 像字句：左右放置 -->
+    <div id="tab3" class="tab-content">
+        <div class="section-card">
+            <h2>🔗 第一部分：拖曳配對</h2>
+            <div class="drag-drop-area">
+                <div class="drag-column">
+                    <h3>📌 本體 (拖曳我)</h3>
+                    <div id="dragItemsContainer"></div>
+                </div>
+                <div class="drop-column">
+                    <h3>🎯 喻體 (放到這裏)</h3>
+                    <div id="dropZonesContainer"></div>
+                </div>
+            </div>
+            <div class="feedback" id="matchFeedback">✨ 將左邊的本體拖曳到右邊正確的喻體上 ✨</div>
+            <center><button class="reset-btn" id="resetMatchBtn">🔄 重設配對</button></center>
+        </div>
+        <div class="section-card">
+            <h2>🧩 第二部分：重組句子</h2>
+            <div class="reorder-area">
+                <div class="progress-text" id="reorderProgress">第 1 / 9 題</div>
+                <div class="word-bank" id="wordBank"></div>
+                <div class="sentence-builder" id="sentenceBuilder"></div>
+                <div class="feedback" id="reorderFeedback">✨ 按順序點擊詞語，組成完整的句子 ✨</div>
+                <center>
+                    <button class="reorder-btn" id="checkReorderBtn">✅ 檢查答案</button>
+                    <button class="reorder-btn" id="nextReorderBtn">➡️ 下一題</button>
+                    <button class="reset-btn" id="resetReorderBtn">🔄 重設本題</button>
+                </center>
+            </div>
+        </div>
+    </div>
+
+    <!-- 四素句 -->
+    <div id="tab4" class="tab-content">
+        <div class="section-card"><h2>📝 選擇題</h2><div class="progress-text" id="mcProgress">第 1 / 10 題</div>
+            <div class="mc-question"><div class="siju-content" style="display:flex; flex-direction:column; align-items:center; gap:25px; margin-bottom:20px;"><div class="mc-prompt">✨ 請選出下列四素句中少了哪一個元素 ✨</div><div class="mc-sentence" id="mcSentence">我在公園跑步。</div></div>
+            <div class="options" id="mcOptions"></div><div class="feedback" id="mcFeedback"></div>
+            <div class="btn-group" style="display:flex; justify-content:center; gap:15px; margin-top:20px; flex-wrap:wrap;"><button class="btn" id="prevMcBtn">⬅️ 上一題</button><button class="btn" id="checkMcBtn">✅ 檢查答案</button><button class="btn" id="nextMcBtn">➡️ 下一題</button><button class="reset-btn" id="resetMcBtn">🔄 重設</button></div></div>
+        </div>
+        <div class="section-card"><h2>🧩 重組句子</h2>
+            <div class="reorder-area"><div class="progress-text" id="sijuProgress">第 1 / 10 題</div>
+            <div class="word-bank" id="sijuWordBank"></div><div class="sentence-builder" id="sijuSentenceBuilder"></div>
+            <div class="feedback" id="sijuFeedback">✨ 按順序點擊詞語，組成完整的四素句 ✨</div>
+            <center><button class="reorder-btn" id="checkSijuBtn">✅ 檢查答案</button><button class="reorder-btn" id="nextSijuBtn">➡️ 下一題</button><button class="reset-btn" id="resetSijuBtn">🔄 重設本題</button></center></div>
+        </div>
+    </div>
+    <footer>⭐ 點擊 🔊 聆聽發音 | 拖曳配對 | 重組句子 | 四素句練習</footer>
+</div>
+
+<script>
+    // ==================== 字詞學習數據 ====================
+    const readingWords = [
+        { chinese: "樹葉", jyutping: "syu6 jip6", english: "leaf", emoji: "🌿" },
+        { chinese: "裏", jyutping: "leoi5", english: "inside", emoji: "📦" },
+        { chinese: "最", jyutping: "zeoi3", english: "most", emoji: "🥇" },
+        { chinese: "顆", jyutping: "fo2", english: "small round thing", emoji: "🔴" },
+        { chinese: "笑臉", jyutping: "siu3 lim5", english: "smiling face", emoji: "😊" },
+        { chinese: "貼", jyutping: "tip3", english: "to stick", emoji: "🖼️" },
+        { chinese: "紙", jyutping: "zi2", english: "paper", emoji: "📄" },
+        { chinese: "再", jyutping: "zoi3", english: "again", emoji: "🔄" },
+        { chinese: "成", jyutping: "sing4", english: "to become", emoji: "🐛🦋" },
+        { chinese: "送", jyutping: "sung3", english: "to send", emoji: "🎁" }
+    ];
+    const writingWords = [
+        { chinese: "畫", jyutping: "waak6", english: "to draw", emoji: "🎨" },
+        { chinese: "漂亮", jyutping: "piu3 loeng6", english: "beautiful", emoji: "🌸" },
+        { chinese: "找", jyutping: "zaau2", english: "to look for", emoji: "🔍" },
+        { chinese: "片", jyutping: "pin3", english: "piece (flat)", emoji: "🍂" },
+        { chinese: "已經", jyutping: "ji5 ging1", english: "already", emoji: "✅" },
+        { chinese: "美", jyutping: "mei5", english: "beautiful", emoji: "🌹" },
+        { chinese: "不久", jyutping: "bat1 gau2", english: "soon", emoji: "⏰" },
+        { chinese: "像", jyutping: "zoeng6", english: "like", emoji: "🐘" },
+        { chinese: "老師", jyutping: "lou5 si1", english: "teacher", emoji: "👩‍🏫" },
+        { chinese: "拾", jyutping: "sap6", english: "to pick up", emoji: "✋" },
+        { chinese: "寫", jyutping: "se2", english: "to write", emoji: "✍️" }
+    ];
+    let currentPlayingButton = null;
+    function speak(text, btn) {
+        if (!window.speechSynthesis) return;
+        if (currentPlayingButton === btn) return;
+        window.speechSynthesis.cancel();
+        if (currentPlayingButton) { currentPlayingButton.disabled = false; currentPlayingButton.classList.remove('disabled'); currentPlayingButton.innerHTML = '🔊 聆聽發音'; }
+        currentPlayingButton = btn;
+        btn.disabled = true; btn.classList.add('disabled'); btn.innerHTML = '🔊 播放中...';
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "zh-HK"; utterance.rate = 0.5;
+        utterance.onend = () => { if (currentPlayingButton === btn) { btn.disabled = false; btn.classList.remove('disabled'); btn.innerHTML = '🔊 聆聽發音'; currentPlayingButton = null; } };
+        window.speechSynthesis.speak(utterance);
+    }
+    function renderWordCards(containerId, words) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+        words.forEach(w => {
+            const card = document.createElement('div'); card.className = 'word-card';
+            card.innerHTML = `<div class="chinese-char">${w.chinese}</div><div class="pinyin">${w.jyutping}</div><div class="english">${w.english}</div><div class="image-area">${w.emoji}</div><button class="audio-btn" data-text="${w.chinese}">🔊 聆聽發音</button>`;
+            container.appendChild(card);
+        });
+        document.querySelectorAll('#tab1 .audio-btn').forEach(btn => { btn.addEventListener('click', (e) => { speak(btn.getAttribute('data-text'), btn); }); });
+    }
+    renderWordCards('readingCards', readingWords);
+    renderWordCards('writingCards', writingWords);
+
+    // ==================== 量詞偵探 ====================
+    const quantQuestions = [
+        { emoji: "🧤", text: "一 ___ 手套", correct: "雙", options: ["個", "雙", "片", "張"] },
+        { emoji: "🍂", text: "一 ___ 樹葉", correct: "片", options: ["粒", "片", "個", "張"] },
+        { emoji: "💎", text: "一 ___ 寶石", correct: "顆", options: ["塊", "顆", "粒", "片"] },
+        { emoji: "📄", text: "一 ___ 紙", correct: "張", options: ["張", "片", "雙", "個"] },
+        { emoji: "❤️", text: "一 ___ 心", correct: "顆", options: ["雙", "個", "顆", "片"] },
+        { emoji: "🍎", text: "一 ___ 蘋果", correct: "個", options: ["粒", "顆", "個", "片"] },
+        { emoji: "👟", text: "一 ___ 鞋", correct: "雙", options: ["個", "雙", "隻", "對"] },
+        { emoji: "🪑", text: "一 ___ 椅子", correct: "張", options: ["張", "個", "把", "雙"] },
+        { emoji: "⭐", text: "一 ___ 星星", correct: "顆", options: ["粒", "顆", "個", "片"] },
+        { emoji: "👧", text: "一 ___ 小朋友", correct: "個", options: ["個", "位", "雙", "張"] }
+    ];
+    let qIndex = 0, qScore = 0, qAnswered = false;
+    function loadQuantQuestion() {
+        qAnswered = false;
+        const q = quantQuestions[qIndex];
+        document.getElementById('quantifierEmoji').innerText = q.emoji;
+        document.getElementById('quantifierPrompt').innerText = q.text;
+        document.getElementById('quantifierScore').innerText = qScore;
+        const optsDiv = document.getElementById('quantifierOptions');
+        optsDiv.innerHTML = '';
+        const shuffled = [...q.options];
+        for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
+        shuffled.forEach(opt => {
+            const btn = document.createElement('button'); btn.className = 'opt-btn'; btn.innerText = opt;
+            btn.onclick = () => {
+                if (qAnswered) return;
+                qAnswered = true;
+                if (opt === q.correct) { qScore++; document.getElementById('quantifierScore').innerText = qScore; document.getElementById('quantifierFeedback').innerHTML = `✅ 正確！ 「一 ${q.correct}」 🎉`; document.getElementById('quantifierFeedback').className = 'feedback correct-fb'; }
+                else { document.getElementById('quantifierFeedback').innerHTML = `❌ 錯誤！正確答案是「一 ${q.correct}」`; document.getElementById('quantifierFeedback').className = 'feedback wrong-fb'; }
+                document.querySelectorAll('#quantifierOptions .opt-btn').forEach(b => b.disabled = true);
+            };
+            optsDiv.appendChild(btn);
+        });
+        document.getElementById('quantifierFeedback').innerHTML = '✨ 點擊選項，選出正確的量詞 ✨';
+        document.getElementById('quantifierFeedback').className = 'feedback';
+    }
+    document.getElementById('quantifierNextBtn').onclick = () => {
+        if (!qAnswered && qIndex < quantQuestions.length - 1) { document.getElementById('quantifierFeedback').innerHTML = '⚠️ 請先回答目前題目'; return; }
+        if (qIndex + 1 < quantQuestions.length) { qIndex++; loadQuantQuestion(); }
+        else { document.getElementById('quantifierFeedback').innerHTML = `🏆 完成！得分 ${qScore}/${quantQuestions.length} 🏆`; }
+    };
+    document.getElementById('quantifierResetBtn').onclick = () => { qIndex = 0; qScore = 0; loadQuantQuestion(); };
+    loadQuantQuestion();
+
+    // ==================== 像字句配對 ====================
+    const matchPairs = [
+        { id: 0, subject: "月亮", subjectEmoji: "🌙", object: "香蕉", objectEmoji: "🍌", full: "彎彎的月亮像香蕉。" },
+        { id: 1, subject: "太陽", subjectEmoji: "☀️", object: "一個大火球", objectEmoji: "🔥⚽", full: "太陽像一個大火球。" },
+        { id: 2, subject: "彩虹", subjectEmoji: "🌈", object: "一座橋", objectEmoji: "🌉", full: "彩虹像一座橋。" },
+        { id: 3, subject: "老師的笑臉", subjectEmoji: "👩‍🏫😊", object: "溫暖的陽光", objectEmoji: "☀️✨", full: "老師的笑臉像溫暖的陽光。" },
+        { id: 4, subject: "樹葉", subjectEmoji: "🍂", object: "一把小扇子", objectEmoji: "🪭", full: "樹葉像一把小扇子。" }
+    ];
+    let matchStatus = [false, false, false, false, false];
+    let currentDragId = null;
+    function shuffleArr(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+    let shuffledSubjects = shuffleArr([0,1,2,3,4]);
+    let shuffledObjects = shuffleArr([0,1,2,3,4]);
+    function renderDragDrop() {
+        const dragDiv = document.getElementById('dragItemsContainer');
+        const dropDiv = document.getElementById('dropZonesContainer');
+        dragDiv.innerHTML = ''; dropDiv.innerHTML = '';
+        shuffledSubjects.forEach(idx => {
+            const p = matchPairs[idx];
+            const d = document.createElement('div');
+            d.className = 'drag-item' + (matchStatus[idx] ? ' matched' : '');
+            if (!matchStatus[idx]) d.setAttribute('draggable', 'true');
+            d.setAttribute('data-idx', idx);
+            d.innerHTML = `<span class="emoji-img">${p.subjectEmoji}</span> ${p.subject}`;
+            if (!matchStatus[idx]) {
+                d.addEventListener('dragstart', e => { currentDragId = idx; e.dataTransfer.setData('text/plain', idx); });
+                d.addEventListener('dragend', () => { currentDragId = null; });
+            }
+            dragDiv.appendChild(d);
+        });
+        shuffledObjects.forEach(idx => {
+            const p = matchPairs[idx];
+            const z = document.createElement('div');
+            z.className = 'drop-zone' + (matchStatus[idx] ? ' matched' : '');
+            z.setAttribute('data-idx', idx);
+            z.innerHTML = `<span class="emoji-img">${p.objectEmoji}</span> <span>${p.object}</span>${matchStatus[idx] ? `<span style="margin-left:10px;"> ✅ 已配對：${p.subject}</span>` : ''}`;
+            z.addEventListener('dragover', e => e.preventDefault());
+            z.addEventListener('drop', e => {
+                e.preventDefault();
+                const targetIdx = parseInt(z.getAttribute('data-idx'));
+                if (currentDragId !== null && !matchStatus[currentDragId] && !matchStatus[targetIdx] && currentDragId === targetIdx) {
+                    matchStatus[currentDragId] = true;
+                    document.getElementById('matchFeedback').innerHTML = `✅ 配對成功！ ${matchPairs[currentDragId].full}`;
+                    document.getElementById('matchFeedback').className = 'feedback correct-fb';
+                    renderDragDrop();
+                    if (matchStatus.every(v => v)) document.getElementById('matchFeedback').innerHTML = '🏆 完美！所有比喻句都配對成功！';
+                } else if (currentDragId !== null && !matchStatus[currentDragId] && !matchStatus[targetIdx]) {
+                    document.getElementById('matchFeedback').innerHTML = `❌ 配對錯誤：「${matchPairs[currentDragId].subject}」 不像 「${matchPairs[targetIdx].object}」`;
+                    document.getElementById('matchFeedback').className = 'feedback wrong-fb';
+                }
+                currentDragId = null;
+            });
+            dropDiv.appendChild(z);
+        });
+    }
+    document.getElementById('resetMatchBtn').onclick = () => { matchStatus = [false, false, false, false, false]; shuffledSubjects = shuffleArr([0,1,2,3,4]); shuffledObjects = shuffleArr([0,1,2,3,4]); renderDragDrop(); document.getElementById('matchFeedback').innerHTML = '✨ 配對已重設，再試一次吧！ ✨'; document.getElementById('matchFeedback').className = 'feedback'; };
+    renderDragDrop();
+
+    // ==================== 像字句重組句子 ====================
+    const likeSentences = [
+        { words: ["彎彎的", "月亮", "像", "香蕉", "。"], correct: ["彎彎的", "月亮", "像", "香蕉", "。"] },
+        { words: ["太陽", "像", "一個", "大火球", "。"], correct: ["太陽", "像", "一個", "大火球", "。"] },
+        { words: ["彩虹", "像", "一座", "橋", "。"], correct: ["彩虹", "像", "一座", "橋", "。"] },
+        { words: ["老師的", "笑臉", "像", "溫暖的", "陽光", "。"], correct: ["老師的", "笑臉", "像", "溫暖的", "陽光", "。"] },
+        { words: ["樹葉", "像", "一把", "小扇子", "。"], correct: ["樹葉", "像", "一把", "小扇子", "。"] },
+        { words: ["白雲", "像", "軟綿綿的", "棉花糖", "。"], correct: ["白雲", "像", "軟綿綿的", "棉花糖", "。"] },
+        { words: ["星星", "像", "一顆顆", "閃亮的", "鑽石", "。"], correct: ["星星", "像", "一顆顆", "閃亮的", "鑽石", "。"] },
+        { words: ["荷葉", "像", "一把", "綠色", "的傘", "。"], correct: ["荷葉", "像", "一把", "綠色", "的傘", "。"] },
+        { words: ["妹妹的", "臉蛋", "像", "紅紅的", "蘋果", "。"], correct: ["妹妹的", "臉蛋", "像", "紅紅的", "蘋果", "。"] }
+    ];
+    let likeIdx = 0, likeRemaining = [], likeBuilt = [];
+    function loadLikeReorder() {
+        const data = likeSentences[likeIdx];
+        likeRemaining = [...data.words];
+        for (let i = likeRemaining.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [likeRemaining[i], likeRemaining[j]] = [likeRemaining[j], likeRemaining[i]]; }
+        likeBuilt = [];
+        renderLikeReorder();
+        document.getElementById('reorderProgress').innerText = `第 ${likeIdx+1} / ${likeSentences.length} 題`;
+        document.getElementById('reorderFeedback').innerHTML = '✨ 按順序點擊詞語，組成完整的句子 ✨';
+        document.getElementById('reorderFeedback').className = 'feedback';
+    }
+    function renderLikeReorder() {
+        const bank = document.getElementById('wordBank');
+        const builder = document.getElementById('sentenceBuilder');
+        bank.innerHTML = ''; builder.innerHTML = '';
+        likeRemaining.forEach(w => {
+            const s = document.createElement('span'); s.className = 'word'; s.innerText = w;
+            s.onclick = () => { const idx = likeRemaining.indexOf(w); if (idx !== -1) { likeRemaining.splice(idx,1); likeBuilt.push(w); renderLikeReorder(); } };
+            bank.appendChild(s);
+        });
+        likeBuilt.forEach(w => {
+            const s = document.createElement('span'); s.className = 'built-word'; s.innerText = w;
+            s.onclick = () => { const idx = likeBuilt.indexOf(w); if (idx !== -1) { likeBuilt.splice(idx,1); likeRemaining.push(w); renderLikeReorder(); } };
+            builder.appendChild(s);
+        });
+    }
+    document.getElementById('checkReorderBtn').onclick = () => {
+        const correct = likeSentences[likeIdx].correct;
+        let ok = likeBuilt.length === correct.length && likeBuilt.every((w,i)=> w === correct[i]);
+        const fb = document.getElementById('reorderFeedback');
+        if (ok) { fb.innerHTML = `✅ 正確！${likeBuilt.join('')}`; fb.className = 'feedback correct-fb'; }
+        else { fb.innerHTML = `❌ 正確句子：${correct.join('')}`; fb.className = 'feedback wrong-fb'; }
+    };
+    document.getElementById('nextReorderBtn').onclick = () => { likeIdx = (likeIdx+1) % likeSentences.length; loadLikeReorder(); };
+    document.getElementById('resetReorderBtn').onclick = () => { loadLikeReorder(); };
+    loadLikeReorder();
+
+    // ==================== 四素句選擇題 ====================
+    const siJuMC = [
+        { sentence: "我在公園跑步。", correct: "早上", options: ["媽媽", "家裏", "早上", "看書"] },
+        { sentence: "昨天，在公園跑步。", correct: "哥哥", options: ["哥哥", "晚上", "學校", "吃飯"] },
+        { sentence: "晚上，媽媽做飯。", correct: "在家裏", options: ["早上", "爸爸", "在家裏", "跑步"] },
+        { sentence: "星期天，哥哥在公園。", correct: "踢球", options: ["明天", "姐姐", "踢球", "在圖書館"] },
+        { sentence: "我在家裏做感謝卡。", correct: "晚上", options: ["晚上", "學校", "同學們", "做功課"] },
+        { sentence: "晚上，在家裏做功課。", correct: "我", options: ["我", "在學校", "爸爸", "做飯"] },
+        { sentence: "上午，我做手工。", correct: "在視藝室", options: ["下午", "老師", "在視藝室", "看電視"] },
+        { sentence: "晚上，我在家裏。", correct: "玩耍", options: ["星期天", "在公園", "姐姐", "玩耍"] },
+        { sentence: "老師在課室裏講故事。", correct: "昨天下午", options: ["昨天下午", "星期天", "奶奶", "做早操"] },
+        { sentence: "昨天早上，在操場做早操。", correct: "我們", options: ["晚上", "我們", "電腦室", "跑步"] }
+    ];
+    let mcIdx = 0, mcAnsweredFlag = false, mcSelected = null;
+    function loadMC() {
+        mcAnsweredFlag = false; mcSelected = null;
+        const q = siJuMC[mcIdx];
+        document.getElementById('mcProgress').innerText = `第 ${mcIdx+1} / ${siJuMC.length} 題`;
+        document.getElementById('mcSentence').innerHTML = q.sentence;
+        const optsDiv = document.getElementById('mcOptions');
+        optsDiv.innerHTML = '';
+        const shuffled = [...q.options];
+        for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
+        shuffled.forEach(opt => {
+            const btn = document.createElement('button'); btn.className = 'opt-btn'; btn.innerText = opt;
+            btn.onclick = () => { if (!mcAnsweredFlag) { document.querySelectorAll('#mcOptions .opt-btn').forEach(b=>b.classList.remove('selected')); btn.classList.add('selected'); mcSelected = opt; } };
+            optsDiv.appendChild(btn);
+        });
+        document.getElementById('mcFeedback').innerHTML = '';
+        document.getElementById('mcFeedback').className = 'feedback';
+    }
+    document.getElementById('checkMcBtn').onclick = () => {
+        if (mcAnsweredFlag) { document.getElementById('mcFeedback').innerHTML = '⏳ 已經答過'; return; }
+        if (!mcSelected) { document.getElementById('mcFeedback').innerHTML = '⚠️ 請先選擇答案'; return; }
+        const q = siJuMC[mcIdx];
+        mcAnsweredFlag = true;
+        if (mcSelected === q.correct) { document.getElementById('mcFeedback').innerHTML = `✅ 正確！缺少「${q.correct}」`; document.getElementById('mcFeedback').className = 'feedback correct-fb'; }
+        else { document.getElementById('mcFeedback').innerHTML = `❌ 錯誤！缺少「${q.correct}」`; document.getElementById('mcFeedback').className = 'feedback wrong-fb'; }
+        document.querySelectorAll('#mcOptions .opt-btn').forEach(b=>b.disabled=true);
+    };
+    document.getElementById('prevMcBtn').onclick = () => { if (mcIdx > 0) { mcIdx--; loadMC(); } else { document.getElementById('mcFeedback').innerHTML = '📌 第一題'; setTimeout(()=>{if(document.getElementById('mcFeedback').innerHTML==='📌 第一題') document.getElementById('mcFeedback').innerHTML='';},1500); } };
+    document.getElementById('nextMcBtn').onclick = () => { if (mcIdx+1 < siJuMC.length) { mcIdx++; loadMC(); } else { document.getElementById('mcFeedback').innerHTML = '🏆 完成所有選擇題！'; } };
+    document.getElementById('resetMcBtn').onclick = () => { mcIdx = 0; loadMC(); };
+    loadMC();
+
+    // ==================== 四素句重組句子 ====================
+    const siJuSentences = [
+        { words: ["昨天", "，", "我", "在公園裏", "找好看的落葉", "。"], correct: ["昨天", "，", "我", "在公園裏", "找好看的落葉", "。"] },
+        { words: ["晚上", "，", "我", "在家裏", "做感謝卡", "。"], correct: ["晚上", "，", "我", "在家裏", "做感謝卡", "。"] },
+        { words: ["今天早上", "，", "媽媽", "在超市", "買水果", "。"], correct: ["今天早上", "，", "媽媽", "在超市", "買水果", "。"] },
+        { words: ["星期天", "，", "我和爸爸", "在圖書館", "看書", "。"], correct: ["星期天", "，", "我和爸爸", "在圖書館", "看書", "。"] },
+        { words: ["放學後", "，", "同學們", "在操場上", "踢足球", "。"], correct: ["放學後", "，", "同學們", "在操場上", "踢足球", "。"] },
+        { words: ["昨天下午", "，", "老師", "在課室裏", "講故事", "。"], correct: ["昨天下午", "，", "老師", "在課室裏", "講故事", "。"] },
+        { words: ["中秋節晚上", "，", "我們", "在公園裏", "賞月", "。"], correct: ["中秋節晚上", "，", "我們", "在公園裏", "賞月", "。"] },
+        { words: ["上個星期六", "，", "妹妹", "在視藝室", "畫畫", "。"], correct: ["上個星期六", "，", "妹妹", "在視藝室", "畫畫", "。"] },
+        { words: ["今天", "，", "我和朋友", "在泳池", "游泳", "。"], correct: ["今天", "，", "我和朋友", "在泳池", "游泳", "。"] },
+        { words: ["昨天", "，", "爺爺", "在花園裏", "種花", "。"], correct: ["昨天", "，", "爺爺", "在花園裏", "種花", "。"] }
+    ];
+    let sijuReorderIdx = 0, sijuRemaining = [], sijuBuilt = [];
+    function loadSijuReorder() {
+        const data = siJuSentences[sijuReorderIdx];
+        sijuRemaining = [...data.words];
+        for (let i = sijuRemaining.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sijuRemaining[i], sijuRemaining[j]] = [sijuRemaining[j], sijuRemaining[i]]; }
+        sijuBuilt = [];
+        renderSijuReorder();
+        document.getElementById('sijuProgress').innerText = `第 ${sijuReorderIdx+1} / ${siJuSentences.length} 題`;
+        document.getElementById('sijuFeedback').innerHTML = '✨ 按順序點擊詞語，組成完整的四素句 ✨';
+        document.getElementById('sijuFeedback').className = 'feedback';
+    }
+    function renderSijuReorder() {
+        const bank = document.getElementById('sijuWordBank');
+        const builder = document.getElementById('sijuSentenceBuilder');
+        bank.innerHTML = ''; builder.innerHTML = '';
+        sijuRemaining.forEach(w => {
+            const s = document.createElement('span'); s.className = 'word'; s.innerText = w;
+            s.onclick = () => { const idx = sijuRemaining.indexOf(w); if (idx !== -1) { sijuRemaining.splice(idx,1); sijuBuilt.push(w); renderSijuReorder(); } };
+            bank.appendChild(s);
+        });
+        sijuBuilt.forEach(w => {
+            const s = document.createElement('span'); s.className = 'built-word'; s.innerText = w;
+            s.onclick = () => { const idx = sijuBuilt.indexOf(w); if (idx !== -1) { sijuBuilt.splice(idx,1); sijuRemaining.push(w); renderSijuReorder(); } };
+            builder.appendChild(s);
+        });
+    }
+    document.getElementById('checkSijuBtn').onclick = () => {
+        const correct = siJuSentences[sijuReorderIdx].correct;
+        let ok = sijuBuilt.length === correct.length && sijuBuilt.every((w,i)=> w === correct[i]);
+        const fb = document.getElementById('sijuFeedback');
+        if (ok) { fb.innerHTML = `✅ 正確！${sijuBuilt.join('')}`; fb.className = 'feedback correct-fb'; }
+        else { fb.innerHTML = `❌ 正確句子：${correct.join('')}`; fb.className = 'feedback wrong-fb'; }
+    };
+    document.getElementById('nextSijuBtn').onclick = () => { sijuReorderIdx = (sijuReorderIdx+1) % siJuSentences.length; loadSijuReorder(); };
+    document.getElementById('resetSijuBtn').onclick = () => { loadSijuReorder(); };
+    loadSijuReorder();
+
+    // ==================== 選項卡切換 ====================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(btn.getAttribute('data-tab')).classList.add('active');
+        });
+    });
+</script>
+</body>
+</html>
